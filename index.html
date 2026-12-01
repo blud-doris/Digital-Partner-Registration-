@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b5b3b">
+  <meta name="description" content="Portal Data Rekanan RSUD dr. Doris Sylvanus">
+  <title>Portal Data Rekanan | RSUD dr. Doris Sylvanus</title>
+
+  <!-- Logo Perbendaharaan dari repository GitHub -->
+  <link
+    rel="icon"
+    type="image/png"
+    href="https://raw.githubusercontent.com/blud-doris/Logo-Perbendaharaan/0709c49df584abd20fba9c06e59e25aa68380aa3/Perben%20BFG.png"
+  >
+
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #0b6843;
+      --green-dark: #084c33;
+      --green-soft: #eaf4ee;
+      --red: #df2634;
+      --gold: #c99a32;
+      --ink: #24332b;
+      --muted: #718078;
+      --line: #e5ebe6;
+      --surface: #ffffff;
+      --page: #f5f7f4;
+      --shadow: 0 18px 55px rgba(26, 55, 39, .10);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--page);
+    }
+
+    .app-shell {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 8% 8%, rgba(11, 104, 67, .055), transparent 34%),
+        radial-gradient(ellipse at 95% 92%, rgba(223, 38, 52, .045), transparent 30%),
+        var(--page);
+    }
+
+    .portal-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    /* Layar penghubung sebelum portal siap */
+    .loader {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      overflow: auto;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(11, 104, 67, .08), transparent 32%),
+        radial-gradient(circle at 88% 86%, rgba(223, 38, 52, .055), transparent 30%),
+        linear-gradient(145deg, #f7f9f6 0%, #fff 52%, #f7f8f5 100%);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .38s ease, visibility .38s ease;
+    }
+
+    .loader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-card {
+      position: relative;
+      width: min(430px, 100%);
+      padding: 32px 30px 26px;
+      text-align: center;
+      background: rgba(255, 255, 255, .96);
+      border: 1px solid rgba(222, 231, 224, .95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      animation: card-enter .45s ease both;
+    }
+
+    .brand-stripe {
+      position: absolute;
+      top: 0;
+      left: 25px;
+      right: 25px;
+      height: 4px;
+      border-radius: 0 0 8px 8px;
+      background: linear-gradient(90deg, var(--green) 0 52%, var(--gold) 52% 76%, var(--red) 76%);
+    }
+
+    .brand-logo {
+      display: block;
+      width: min(190px, 64%);
+      height: 142px;
+      margin: 0 auto 15px;
+      object-fit: contain;
+      object-position: center;
+    }
+
+    .brand-kicker {
+      margin: 0 0 7px;
+      color: var(--green);
+      font-size: .70rem;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .loader-title {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(1.15rem, 3vw, 1.38rem);
+      font-weight: 750;
+      letter-spacing: -.025em;
+    }
+
+    .loader-description {
+      max-width: 320px;
+      margin: 10px auto 22px;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.6;
+    }
+
+    .loading-state {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 14px;
+      color: var(--green-dark);
+      font-size: .78rem;
+      font-weight: 650;
+    }
+
+    .loading-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px var(--green-soft);
+      animation: dot-pulse 1.35s ease-in-out infinite;
+    }
+
+    .progress-track {
+      height: 5px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #edf1ed;
+    }
+
+    .progress-bar {
+      width: 36%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green), #55a779, var(--gold));
+      animation: progress-slide 1.5s ease-in-out infinite;
+    }
+
+    .loader-footer {
+      margin: 18px 0 0;
+      color: #929d96;
+      font-size: .70rem;
+      letter-spacing: .015em;
+    }
+
+    .retry-button {
+      display: none;
+      min-height: 42px;
+      margin: 17px auto 0;
+      padding: 0 18px;
+      color: #fff;
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 700;
+      background: var(--green);
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .retry-button:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    .retry-button:focus-visible {
+      outline: 3px solid rgba(201, 154, 50, .55);
+      outline-offset: 3px;
+    }
+
+    .loader.has-timeout .retry-button { display: inline-flex; align-items: center; justify-content: center; }
+
+    @keyframes card-enter {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes progress-slide {
+      0% { transform: translateX(-115%); }
+      100% { transform: translateX(290%); }
+    }
+
+    @keyframes dot-pulse {
+      0%, 100% { opacity: .65; transform: scale(.92); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    @media (max-width: 520px) {
+      .loader { padding: 16px; }
+      .loader-card {
+        padding: 27px 21px 22px;
+        border-radius: 18px;
+      }
+      .brand-logo {
+        width: min(165px, 62%);
+        height: 122px;
+        margin-bottom: 12px;
+      }
+      .loader-description { font-size: .83rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app-shell" id="appShell" aria-busy="true">
+    <iframe
+      class="portal-frame"
+      id="portalFrame"
+      title="Portal Data Rekanan RSUD dr. Doris Sylvanus"
+      allowfullscreen
+    ></iframe>
+
+    <section class="loader" id="loader" aria-live="polite" aria-label="Memuat Portal Data Rekanan">
+      <div class="loader-card">
+        <div class="brand-stripe" aria-hidden="true"></div>
+
+        <img
+          class="brand-logo"
+          src="https://raw.githubusercontent.com/blud-doris/Logo-Perbendaharaan/0709c49df584abd20fba9c06e59e25aa68380aa3/Perben%20BFG.png"
+          alt="Logo Perbendaharaan RSUD dr. Doris Sylvanus"
+          width="190"
+          height="142"
+          fetchpriority="high"
+          decoding="async"
+          onerror="this.style.display='none'"
+        >
+
+        <p class="brand-kicker">RSUD dr. Doris Sylvanus</p>
+        <h1 class="loader-title">Portal Data Rekanan</h1>
+        <p class="loader-description" id="loaderDescription">
+          Menyiapkan layanan pendaftaran dan pengelolaan data rekanan.
+        </p>
+
+        <div class="loading-state">
+          <span class="loading-dot" aria-hidden="true"></span>
+          <span id="loadingText">Menghubungkan ke portal…</span>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-bar"></div>
+        </div>
+
+        <button class="retry-button" id="retryButton" type="button">
+          Muat ulang portal
+        </button>
+
+        <p class="loader-footer">Bagian Perbendaharaan · Layanan Digital</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const APP_URL = "https://script.google.com/macros/s/AKfycbxwNy60UaFHjuqmQl_ss1652xBicrplhzKIf6ZsOb4KoDMfIsMac67pyV8AQTb5kxEj/exec";
+      const frame = document.getElementById("portalFrame");
+      const loader = document.getElementById("loader");
+      const shell = document.getElementById("appShell");
+      const description = document.getElementById("loaderDescription");
+      const loadingText = document.getElementById("loadingText");
+      const retryButton = document.getElementById("retryButton");
+
+      let timeoutId = null;
+      let isLoaded = false;
+
+      function startTimeout() {
+        window.clearTimeout(timeoutId);
+        timeoutId = window.setTimeout(() => {
+          if (isLoaded) return;
+
+          loader.classList.add("has-timeout");
+          loadingText.textContent = "Koneksi membutuhkan waktu lebih lama";
+          description.textContent =
+            "Periksa koneksi internet Anda. Portal masih dapat dicoba kembali melalui tombol di bawah.";
+        }, 30000);
+      }
+
+      function finishLoading() {
+        if (isLoaded) return;
+        isLoaded = true;
+        window.clearTimeout(timeoutId);
+
+        loadingText.textContent = "Portal siap digunakan";
+        shell.setAttribute("aria-busy", "false");
+        loader.classList.remove("has-timeout");
+        loader.classList.add("is-hidden");
+
+        window.setTimeout(() => {
+          loader.hidden = true;
+        }, 420);
+      }
+
+      function retryLoading() {
+        isLoaded = false;
+        loader.hidden = false;
+        loader.classList.remove("is-hidden", "has-timeout");
+        loadingText.textContent = "Menghubungkan ke portal…";
+        description.textContent =
+          "Menyiapkan layanan pendaftaran dan pengelolaan data rekanan.";
+        shell.setAttribute("aria-busy", "true");
+
+        startTimeout();
+        frame.src = APP_URL;
+      }
+
+      frame.addEventListener("load", finishLoading);
+      retryButton.addEventListener("click", retryLoading);
+
+      startTimeout();
+      frame.src = APP_URL;
+    })();
+  </script>
+</body>
+</html>
